@@ -2,19 +2,6 @@ import HabitLog from "../models/HabitLog.js";
 import Habit from "../models/Habit.js";
 import { TodayKey, last90Days, lastNDays, calcStreak } from "../utils/dateHelpers.js";
 
-export const markComplete = async (req, res) => {
-    try {
-        const { habitid, date } = req.body;
-        if (!habitid) return res.status(400).json({ message: "Habit ID is required" });
-        const completedDate = date || TodayKey();
-        const log = await HabitLog.create({ userId: req.user._id, habitId: habitid, completedDate });
-        res.status(201).json(log);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Server Error" });
-    }
-};
-
 export const unmarkedComplete = async (req, res) => {
     try {
         const { habitid, date } = req.body;

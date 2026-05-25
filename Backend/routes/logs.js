@@ -1,11 +1,10 @@
 import express from 'express';
-import { markComplete,unmarkedComplete,getToday,getRange,getHeatmap,getHabitStats,getAllStats } from '../controllers/logController.js';
+import {unmarkedComplete,getToday,getRange,getHeatmap,getHabitStats,getAllStats } from '../controllers/logController.js';
 import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 router.use (protect);
 
-router.post("/", markComplete);
 router.delete("/", unmarkedComplete);
 router.get("/today", getToday);
 router.get("/range", getRange);

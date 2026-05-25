@@ -18,17 +18,19 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
 .filter(Boolean);
 
 const corsOptions = {
-    origin: (origin,callback) => {
-    if(!origin)return callback(null,true);
-    if(allowedOrigins.includes(origin)){
-        return callback(null,true);
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
     }
-    if(allowedOrigins.includes(origin)) return callback(null,true);
+
     return callback(new Error("Not allowed by CORS"));
-    },
-Credentials: true,
-methods: "GET,POST,PUT,DELETE,OPTIONS",
-allowedHeaders: "Content-Type,Authorization"
+  },
+
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 };
 
 console.log(process.env.OPENAI_API_KEY || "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");
@@ -45,7 +47,7 @@ app.use(express.json({ limit: '1mb' }));
 app.get("/api/health",(req,res) => 
     res.json({ status: "ok", time: new Date().toISOString() })
 );
-app.use(express.json());
+
 app.use("/api/auth", authRoutes);
 app.use("/api/habits", habitRoutes);
 app.use("/api/logs", logRoutes);

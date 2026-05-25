@@ -4,7 +4,7 @@ import HabitLog from '../models/HabitLog.js';
 export const getHabits = async (req, res) => {
     try {
         const{includeArchived} = req.query;
-        const filter  = { userId: req.user._id };
+     const filter = { userId: req.user._id }; 
         if (includeArchived !== "true") filter.isArchived = false;
         const habits = await Habit.find(filter).sort({ createdAt: -1 });
         res.json(habits);
@@ -66,19 +66,32 @@ export const deleteHabit = async (req, res) => {
 };
 
 export const archiveHabit = async (req, res) => {
-    try {
-        const habit = await Habit.findOne({ _id: req.params.id, userId: req.user._id });
-        if (!habit) {
-            return res.status(404).json({ message: "Habit not found" });
-        }
-        habit.isArchived = !habit.isArchived;
-        await habit.save();
-        res.json({ message: "Habit archived" });
-        habit.isArchived = true;
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Server Error" });
+  try {
+    const habit = await Habit.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!habit) {
+      return res.status(404).json({
+        message: "Habit not found"
+      });
     }
+
+    habit.isArchived = !habit.isArchived;
+
+    await habit.save();
+     res.json({
+      message: "Habit updated",
+      habit
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Server Error"
+    });
+  }
 };
 
 export const reorderHabits = async (req, res) => {
@@ -87,9 +100,14 @@ export const reorderHabits = async (req, res) => {
         if (!Array.isArray(orderedIds)) {
             return res.status(400).json({ message: "orderedIds must be an array" });
         }
-       await Promise.all(orderedIds.map((id, index) =>
-        habit.updateOne({ _id: id, userId: req.user._id }, { order: index })
-         ));
+       await Promise.all(
+          orderedIds.map((id, index) =>
+          Habit.updateOne(
+        { _id: id, userId: req.user._id },
+         { order: index }
+            )
+          )
+          );
          res.json({ message: "Habits reordered" });
     } catch (error) {
         console.error(error);
